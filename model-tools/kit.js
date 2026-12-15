@@ -17,19 +17,13 @@ const KIT_SKIN=`vec3 skin(float m,vec3 q,vec3 h,vec3 p){
 vec3 cloth(vec3 q){return ACC;}
 `;
 
-/* People: about three and a half heads tall, with shoulders, elbows and knees. The head is built at a larger size and scaled by HS. */
-const KIT_HUM=`const vec3 EYX=vec3(.16,-.02,.385);
-#ifdef BLUSH
-const vec3 CHEEK=vec3(.27,-.16,.31);
-#else
-const vec3 CHEEK=vec3(9.);
-#endif
-const float LG=LGV;const float HS=.68;
-vec3 hand(float s){float sw=s<0.?leg.x:leg.y;return mix(vec3(s*.33,.66,.05-sw*.3),s>0.?vec3(.36,1.32,.5):vec3(-.3,.98,.42),arm);}
+/* People: big head, short body, an item in the right hand. */
+const KIT_HUM=`const vec3 EYX=vec3(.165,-.03,.395);const vec3 CHEEK=vec3(.285,-.135,.32);const float LG=LGV;
+vec3 hand(float s){float sw=s<0.?leg.x:leg.y;return mix(vec3(s*.46,.50,.14-sw*.26),s>0.?vec3(.5,1.0,.36):vec3(-.42,.82,.38),arm);}
 vec3 LP(){return hand(1.)+vec3(0,.7,0);}
-vec3 toHead(vec3 p){return (hrot(p-vec3(0,1.24,0))-vec3(0,.27,.02))/HS;}
+vec3 toHead(vec3 p){return hrot(p-vec3(0,.84,0))-vec3(0,.40,.03);}
 float belly(vec3 q,vec3 h){return 0.;}float marks(vec3 q,vec3 h){return 0.;}
-vec2 item(vec3 p){vec2 r=vec2(9.,20.);vec3 g=p-hand(1.);g.yz*=rt(mix(IREST,-1.9,arm));g.xy*=rt(-.12);
+vec2 item(vec3 p){vec2 r=vec2(9.,20.);vec3 g=p-hand(1.);g.yz*=rt(-.25-arm*1.65);g.xy*=rt(-.12);
 #ifdef SWORD
  r=U(r,vec2(cap(g,vec3(0,-.14,0),vec3(0,.06,0),.04,.04),20.));r=U(r,vec2(box(g-vec3(0,.09,0),vec3(.14,.03,.045),.015),9.));
  r=U(r,vec2(box(g-vec3(0,.5,0),vec3(.065-max(0.,g.y-.75)*.25,.4,.016),.012),17.));
@@ -73,129 +67,113 @@ vec2 item(vec3 p){vec2 r=vec2(9.,20.);vec3 g=p-hand(1.);g.yz*=rt(mix(IREST,-1.9,
 #endif
  return r;}
 vec2 chr(vec3 w){vec3 p=gP(w);float bd=length(p-vec3(0,1.,0))-1.75;if(bd>.4)return vec2(bd,1.);vec3 h=toHead(p),a=vec3(abs(h.x),h.yz);
- // torso: broad shoulders, narrow waist
- float sh_=smoothstep(.72,1.08,p.y);vec3 tq=p-vec3(0,.9,0);tq.z-=.02*sh_;
- float b=box(tq,vec3(.15+.08*sh_,.22,.1+.02*sh_),.075);
 #ifdef ROBE
- vec3 q0=p;q0.z-=(leg.x*sign(-p.x)+leg.y*sign(p.x))*.08*smoothstep(.45,.05,p.y);float rb=cap(q0,vec3(0,.14,0),vec3(0,.9,0),.3,.16);rb=smax(rb,-(p.y-.06),.03);b=smin(b,rb,.08);
+ vec3 q0=p;q0.z-=(leg.x*sign(-p.x)+leg.y*sign(p.x))*.1*smoothstep(.5,.1,p.y);float b=cap(q0,vec3(0,.27,0),vec3(0,.74,0),.39,.21);b=smax(b,-(p.y-.11),.05);
 #elif defined(FISHTAIL)
- b=smin(b,cap(p,vec3(0,.62,0),vec3(0,.72,0),.17,.16),.06);
+ float b=cap(p,vec3(0,.5,0),vec3(0,.74,0),.25,.21);
 #else
- b=smin(b,box(p-vec3(0,.64,0),vec3(.16,.08,.1),.06),.05);
+ float b=cap(p,vec3(0,.42,0),vec3(0,.72,0),.27,.21);
 #endif
  vec2 r=vec2(b,2.);
- // neck
- r=U(r,vec2(cap(p,vec3(0,1.08,.0),vec3(0,1.28,.02),.075,.07),1.));
 #ifdef BELT
- r=U(r,vec2(box(p-vec3(0,.68,0),vec3(.19,.035,.125),.03),5.));r=U(r,vec2(box(p-vec3(0,.68,.13),vec3(.055,.045,.02),.012),9.));
+ r=U(r,vec2(length(vec2(length(p.xz*vec2(1.,1.1))-.27,p.y-.47))-.045,5.));r=U(r,vec2(box(p-vec3(0,.47,.3),vec3(.07,.055,.03),.015),9.));
 #endif
 #ifdef APRON
- r=U(r,vec2(box(p-vec3(0,.66,.12),vec3(.18,.3,.015),.02),5.));
+ r=U(r,vec2(max(el(p-vec3(0,.46,.05),vec3(.285,.3,.235)),.1-p.z),5.));
 #endif
  for(int i=0;i<2;i++){float s=i==0?-1.:1.,sw=i==0?leg.x:leg.y;
 #ifdef FISHTAIL
-  if(i==0){vec3 t=p;float k=sin(T*2.)*.05;float tl=cap(t,vec3(0,.62,0),vec3(0,.3,-.1),.17,.13);tl=smin(tl,cap(t,vec3(0,.3,-.1),vec3(0,.12,-.45),.13,.06),.06);
-   vec3 f=t-vec3(k,.1,-.55);float fn=max(el(f,vec3(.26,.06,.16)),-el(f-vec3(0,0,-.15),vec3(.15,.09,.09)));r=U(r,vec2(smin(tl,fn,.05),21.));}
+  if(i==0){vec3 t=p;float k=sin(T*2.)*.05;float tl=cap(t,vec3(0,.45,0),vec3(0,.2,-.12),.24,.17);tl=smin(tl,cap(t,vec3(0,.2,-.12),vec3(0,.1,-.5),.17,.08),.08);
+   vec3 f=t-vec3(k,.16,-.6);float fn=max(el(f,vec3(.3,.07,.18)),-el(f-vec3(0,0,-.17),vec3(.17,.1,.1)));r=U(r,vec2(smin(tl,fn,.06),21.));}
 #else
-  vec3 hp_=vec3(s*.1,.6,0),ft=vec3(s*.12,.07+max(0.,sw)*.1,.03+sw*.28),kn=mix(hp_,ft,.5)+vec3(0,0,.05+abs(sw)*.06);
+  vec3 ft=vec3(s*.16,.07+max(0.,sw)*.12,.06+sw*.3);
 #ifndef ROBE
-  float lg=smin(cap(p,hp_,kn,.085,.07),cap(p,kn,ft+vec3(0,.04,-.03),.07,.06),.03);r=U(r,vec2(lg,18.));
+  r=U(r,vec2(cap(p,vec3(s*.12,.38,0),ft+vec3(0,.05,-.05),.115,.1),18.));
 #endif
-  r=U(r,vec2(box(p-ft-vec3(0,-.005,.045),vec3(.065,.045,.12),.04),16.));
+  r=U(r,vec2(el(p-ft-vec3(0,0,.04),vec3(.12,.085,.17)),16.));
 #endif
-  // arm: shoulder, elbow, hand
-  vec3 hd=hand(s),sp_=vec3(s*.25,1.07,0),eb=mix(sp_,hd,.5)+vec3(s*.07,-.04,-.07+arm*.05*s);
-  float sl=smin(cap(p,sp_,eb,.075,.06),cap(p,eb,mix(eb,hd,.8),.06,.055),.03);float bb=smin(r.y==2.?r.x:9.,sl,.05);if(bb<r.x)r=vec2(bb,2.);
+  vec3 hd=hand(s),sh=vec3(s*.22,.74,.02);float sl=cap(p,sh,mix(sh,hd,.78),.09,.12);float bb=smin(r.y==2.?r.x:9.,sl,.06);if(bb<r.x)r=vec2(bb,2.);
 #ifdef GLOVES
-  r=U(r,vec2(length(p-hd)-.1,21.));
+  r=U(r,vec2(length(p-hd)-.17,21.));
 #else
-  r=U(r,vec2(el(p-hd,vec3(.065,.075,.065)),1.));
+  r=U(r,vec2(length(p-hd)-.09,1.));
 #endif
  }
 #ifdef CAPE
- vec3 cp=p-vec3(0,.66,-.16);cp.z-=sin(T*2.+p.y*3.)*.03*(1.1-p.y)-(1.05-p.y)*.14;r=U(r,vec2(box(cp,vec3(.26-.08*(p.y-.66),.42,.02),.02),5.));
+ vec3 cp=p-vec3(0,.5,-.27);cp.z-=sin(T*2.+p.y*3.)*.03*(.8-p.y)-(.75-p.y)*.12;r=U(r,vec2(box(cp,vec3(.34-.1*(p.y-.4),.36,.03),.03),5.));
 #endif
- // head (built at size 1/HS): egg-shaped skull, narrower chin, ears, almond eyes, brows, nose, mouth
- vec2 g_=vec2(9.,1.);
- float sk=smin(el(h-vec3(0,.04,-.02),vec3(.41,.45,.43)),el(h-vec3(0,-.24,.1),vec3(.25,.2,.28)),.16);
- g_=U(g_,vec2(sk,1.));g_=U(g_,vec2(el(a-vec3(.41,-.05,-.02),vec3(.06,.1,.07)),1.));
- vec3 ey=a-EYX;ey.xy*=rt(-.12);g_=U(g_,vec2(el(ey,vec3(.07,mix(.052,.012,blink),.04)),3.));
- vec3 br=a-vec3(.16,.1,.38);br.xy*=rt(-.12-joy*.15);g_=U(g_,vec2(el(br,vec3(.085,.02,.03)),15.));
- g_=U(g_,vec2(cap(h,vec3(0,-.06,.42),vec3(0,-.12,.45),.022,.032),1.));
- vec3 hm=h;hm.y-=min(h.x*h.x,.02)*4.;g_=U(g_,vec2(el(hm-vec3(0,-.25-jaw*.02,.355),vec3(.06+jaw*.015,.01+jaw*.035,.03)),7.));
+ // head, ears, eyes, mouth
+ r=U(r,vec2(el(h-vec3(0,-.02,.02),vec3(.47,.43,.43)),1.));r=U(r,vec2(el(a-vec3(.45,-.06,.0),vec3(.07,.11,.08)),1.));
+ r=U(r,vec2(eye(h,EYX,vec3(.066,.1,.045)),3.));vec3 hm=h;hm.y-=min(h.x*h.x,.02)*5.;r=U(r,vec2(el(hm-vec3(0,-.19-jaw*.02,.415),vec3(.045+jaw*.02,.011+jaw*.04,.03)),7.));
+ // hair
 #ifndef BALD
- // hair: a cap with a fringe, side locks and strand grooves
- float hr_=el(h-vec3(0,.12,-.05),vec3(.46,.44,.47));hr_=smax(hr_,-el(h-vec3(0,-.16,.34),vec3(.44,.4,.36)),.04);
- for(int i=0;i<5;i++){float x=float(i)*.17-.34;hr_=smin(hr_,cap(h,vec3(x*.8,.36,.27),vec3(x+.05,.14-abs(x)*.25,.42),.09,.025),.05);}
- hr_=smin(hr_,cap(a,vec3(.36,.15,.12),vec3(.38,-.16,.16),.07,.03),.05);
- hr_+=.01*sin(atan(h.x,h.z)*16.)*smoothstep(-.1,.3,h.y);
+ float hr_=el(h-vec3(0,.1,-.05),vec3(.51,.47,.49));hr_=smax(hr_,-el(h-vec3(0,-.17,.36),vec3(.46,.43,.4)),.05);
 #ifdef SPIKY
- for(int i=0;i<7;i++){float t=float(i)*.9-2.7;vec3 d=normalize(vec3(sin(t*.55),.75+.25*cos(t),-.35+.15*cos(t*1.7)));hr_=smin(hr_,cap(h,d*.32,d*.74+vec3(0,.05,0),.13,.01),.04);}
+ for(int i=0;i<7;i++){float t=float(i)*.9-2.7;vec3 d=normalize(vec3(sin(t*.55),.75+.25*cos(t),-.35+.15*cos(t*1.7)));hr_=smin(hr_,cap(h,d*.35,d*.82+vec3(0,.05,0),.15,.01),.05);}
 #endif
 #ifdef LONG
- hr_=smin(hr_,cap(h,vec3(0,.1,-.25),vec3(0,-.75,-.28),.4,.22),.1);hr_=smin(hr_,cap(a,vec3(.36,0.,-.08),vec3(.32,-.62,-.1),.1,.05),.06);
+ hr_=smin(hr_,cap(h,vec3(0,.1,-.25),vec3(0,-.62,-.3),.43,.3),.1);hr_=smin(hr_,el(a-vec3(.4,-.3,.06),vec3(.12,.32,.14)),.08);
 #endif
 #ifdef BOB
- hr_=smin(hr_,el(a-vec3(.36,-.18,-.04),vec3(.12,.24,.22)),.07);
+ hr_=smin(hr_,el(a-vec3(.39,-.16,-.02),vec3(.15,.24,.2)),.08);
 #endif
 #ifdef BUN
- hr_=smin(hr_,length(h-vec3(0,.48,-.25))-.18,.05);
+ hr_=smin(hr_,length(h-vec3(0,.5,-.25))-.2,.06);
 #endif
- g_=U(g_,vec2(hr_*.9,15.));
+ r=U(r,vec2(hr_,15.));
 #endif
 #ifdef BEARD
- g_=U(g_,vec2(smax(el(h-vec3(0,-.3,.22),vec3(.27,.2,.18)),-el(hm-vec3(0,-.25,.4),vec3(.09,.035,.08)),.03),15.));g_=U(g_,vec2(el(a-vec3(.07,-.19,.38),vec3(.1,.03,.045)),15.));
+ r=U(r,vec2(smax(el(h-vec3(0,-.33,.27),vec3(.3,.19,.17)),-el(hm-vec3(0,-.19,.44),vec3(.1,.04,.08)),.03),15.));r=U(r,vec2(el(a-vec3(.08,-.14,.42),vec3(.11,.035,.05)),15.));
 #endif
  // hats
 #ifdef HOOD
- float hd=el(h-vec3(0,.05,-.05),vec3(.58,.56,.54));hd=smin(hd,cap(h,vec3(0,.36,-.3),vec3(0,.40,-.72+sin(T*2.)*.02),.2,.03),.2);hd=smax(hd,-el(h-vec3(0,-.05,.46),vec3(.465,.45,.5)),.07);hd=smax(hd,-(h.y+.47),.06);g_=U(g_,vec2(hd,5.));
+ float hd=el(h-vec3(0,.05,-.05),vec3(.58,.56,.54));hd=smin(hd,cap(h,vec3(0,.36,-.3),vec3(0,.40,-.72+sin(T*2.)*.02),.2,.03),.2);hd=smax(hd,-el(h-vec3(0,-.05,.46),vec3(.465,.45,.5)),.07);hd=smax(hd,-(h.y+.47),.06);r=U(r,vec2(hd,5.));
 #endif
 #ifdef MASK
- g_=U(g_,vec2(smax(el(h-vec3(0,-.13,.02),vec3(.49,.3,.46)),h.y+.08,.03),5.));
+ r=U(r,vec2(smax(el(h-vec3(0,-.13,.02),vec3(.49,.3,.46)),h.y+.08,.03),5.));
 #endif
 #ifdef BAND
- g_=U(g_,vec2(length(vec2(length(h.xz*vec2(1.,1.02))-.48,h.y-.2))-.045,5.));g_=U(g_,vec2(cap(h,vec3(.05,.2,-.47),vec3(.2,.05,-.62+sin(T*3.)*.03),.04,.03),5.));
+ r=U(r,vec2(length(vec2(length(h.xz*vec2(1.,1.02))-.48,h.y-.2))-.045,5.));r=U(r,vec2(cap(h,vec3(.05,.2,-.47),vec3(.2,.05,-.62+sin(T*3.)*.03),.04,.03),5.));
 #endif
 #ifdef WIZARD
- g_=U(g_,vec2(el(h-vec3(0,.3,-.02),vec3(.74,.045,.74)),19.));vec3 wz=h-vec3(0,.3,-.02);wz.z+=wz.y*wz.y*.35;g_=U(g_,vec2(cap(wz,vec3(0),vec3(0,.7,0),.43,.02),19.));
- g_=U(g_,vec2(length(vec2(length(h.xz-vec2(0,-.02))-.42,h.y-.38))-.04,5.));
+ r=U(r,vec2(el(h-vec3(0,.3,-.02),vec3(.74,.045,.74)),19.));vec3 wz=h-vec3(0,.3,-.02);wz.z+=wz.y*wz.y*.35;r=U(r,vec2(cap(wz,vec3(0),vec3(0,.7,0),.43,.02),19.));
+ r=U(r,vec2(length(vec2(length(h.xz-vec2(0,-.02))-.42,h.y-.38))-.04,5.));
 #endif
 #ifdef CHEF
- g_=U(g_,vec2(smin(cap(h,vec3(0,.3,-.03),vec3(0,.44,-.03),.4,.4),el(h-vec3(0,.64,-.05),vec3(.5,.22,.48)),.12),19.));
+ r=U(r,vec2(smin(cap(h,vec3(0,.3,-.03),vec3(0,.44,-.03),.4,.4),el(h-vec3(0,.64,-.05),vec3(.5,.22,.48)),.12),19.));
 #endif
 #ifdef STRAW
- g_=U(g_,vec2(el(h-vec3(0,.3,0),vec3(.82,.04,.82)),19.));g_=U(g_,vec2(el(h-vec3(0,.43,-.02),vec3(.43,.22,.43)),19.));g_=U(g_,vec2(length(vec2(length(h.xz-vec2(0,-.02))-.42,h.y-.36))-.04,5.));
+ r=U(r,vec2(el(h-vec3(0,.3,0),vec3(.82,.04,.82)),19.));r=U(r,vec2(el(h-vec3(0,.43,-.02),vec3(.43,.22,.43)),19.));r=U(r,vec2(length(vec2(length(h.xz-vec2(0,-.02))-.42,h.y-.36))-.04,5.));
 #endif
 #ifdef CAP
- g_=U(g_,vec2(smax(el(h-vec3(0,.2,-.03),vec3(.52,.45,.52)),-(h.y-.17),.02),19.));g_=U(g_,vec2(el(h-vec3(0,.2,.46),vec3(.3,.03,.24)),19.));
+ r=U(r,vec2(smax(el(h-vec3(0,.2,-.03),vec3(.52,.45,.52)),-(h.y-.17),.02),19.));r=U(r,vec2(el(h-vec3(0,.2,.46),vec3(.3,.03,.24)),19.));
 #endif
 #ifdef HELM
- float hl=smax(el(h-vec3(0,.12,-.02),vec3(.55,.53,.54)),-el(h-vec3(0,-.1,.42),vec3(.39,.33,.33)),.04);hl=smax(hl,-(h.y+.42),.04);g_=U(g_,vec2(hl,17.));
- g_=U(g_,vec2(cap(h,vec3(0,.55,.1),vec3(0,.66,-.4),.07,.04),21.));
+ float hl=smax(el(h-vec3(0,.12,-.02),vec3(.55,.53,.54)),-el(h-vec3(0,-.1,.42),vec3(.39,.33,.33)),.04);hl=smax(hl,-(h.y+.42),.04);r=U(r,vec2(hl,17.));
+ r=U(r,vec2(cap(h,vec3(0,.55,.1),vec3(0,.66,-.4),.07,.04),21.));
 #endif
 #ifdef MINER
- g_=U(g_,vec2(smax(el(h-vec3(0,.2,-.02),vec3(.54,.44,.54)),-(h.y-.16),.02),19.));g_=U(g_,vec2(el(h-vec3(0,.17,0),vec3(.64,.03,.64)),19.));g_=U(g_,vec2(el(h-vec3(0,.43,.44),vec3(.1,.1,.06)),6.));
+ r=U(r,vec2(smax(el(h-vec3(0,.2,-.02),vec3(.54,.44,.54)),-(h.y-.16),.02),19.));r=U(r,vec2(el(h-vec3(0,.17,0),vec3(.64,.03,.64)),19.));r=U(r,vec2(el(h-vec3(0,.43,.44),vec3(.1,.1,.06)),6.));
 #endif
 #ifdef PIRATE
- g_=U(g_,vec2(smin(el(h-vec3(0,.36,-.02),vec3(.66,.12,.52)),el(h-vec3(0,.48,-.04),vec3(.42,.2,.38)),.08),19.));g_=U(g_,vec2(el(h-vec3(0,.43,.4),vec3(.08,.07,.03)),21.));
+ r=U(r,vec2(smin(el(h-vec3(0,.36,-.02),vec3(.66,.12,.52)),el(h-vec3(0,.48,-.04),vec3(.42,.2,.38)),.08),19.));r=U(r,vec2(el(h-vec3(0,.43,.4),vec3(.08,.07,.03)),21.));
 #endif
 #ifdef CROWN
  float cr=max(length(vec2(length(h.xz-vec2(0,-.03))-.33,0.))-.05,abs(h.y-.5)-.06);for(int i=0;i<5;i++){float t=float(i)*1.2566;cr=min(cr,cap(h,vec3(sin(t)*.33,.5,cos(t)*.33-.03),vec3(sin(t)*.36,.72,cos(t)*.36-.03),.06,.012));}
- g_=U(g_,vec2(cr,9.));g_=U(g_,vec2(length(h-vec3(0,.52,.33))-.055,6.));
+ r=U(r,vec2(cr,9.));r=U(r,vec2(length(h-vec3(0,.52,.33))-.055,6.));
 #endif
 #ifdef HALO
- g_=U(g_,vec2(length(vec2(length(h.xz-vec2(0,-.1))-.34,h.y-.82-sin(T*2.)*.02))-.035,9.));
+ r=U(r,vec2(length(vec2(length(h.xz-vec2(0,-.1))-.34,h.y-.82-sin(T*2.)*.02))-.035,9.));
 #endif
 #ifdef SPROUT
- vec3 l=h-vec3(0,.52,-.05);g_=U(g_,vec2(cap(l,vec3(0),vec3(0,.16,0),.03,.02),12.));for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec3 q=l-vec3(0,.16,0);q.x*=s;q.xy*=rt(-.5+sin(T*2.6)*.1*s);g_=U(g_,vec2(el(q-vec3(.15,.02,0),vec3(.17,.03,.09)),12.));}
+ vec3 l=h-vec3(0,.52,-.05);r=U(r,vec2(cap(l,vec3(0),vec3(0,.16,0),.03,.02),12.));for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec3 q=l-vec3(0,.16,0);q.x*=s;q.xy*=rt(-.5+sin(T*2.6)*.1*s);r=U(r,vec2(el(q-vec3(.15,.02,0),vec3(.17,.03,.09)),12.));}
 #endif
 #ifdef LEAVES
- for(int i=0;i<6;i++){float t=float(i)*1.05+.3;vec3 q=h-vec3(sin(t)*.42,.28+.08*cos(t*2.),cos(t)*.4-.05);q.xz*=rt(-t);q.yz*=rt(.6);g_=U(g_,vec2(el(q,vec3(.12,.03,.2)),12.));}
+ for(int i=0;i<6;i++){float t=float(i)*1.05+.3;vec3 q=h-vec3(sin(t)*.42,.28+.08*cos(t*2.),cos(t)*.4-.05);q.xz*=rt(-t);q.yz*=rt(.6);r=U(r,vec2(el(q,vec3(.12,.03,.2)),12.));}
 #endif
 #ifdef FLOWER
- vec3 fl=h-vec3(.36,.3,.22);float pt=9.;for(int i=0;i<5;i++){float t=float(i)*1.2566;pt=min(pt,length(fl-vec3(sin(t)*.07,cos(t)*.07,0))-.06);}g_=U(g_,vec2(pt,21.));g_=U(g_,vec2(length(fl-vec3(0,0,.03))-.045,9.));
+ vec3 fl=h-vec3(.36,.3,.22);float pt=9.;for(int i=0;i<5;i++){float t=float(i)*1.2566;pt=min(pt,length(fl-vec3(sin(t)*.07,cos(t)*.07,0))-.06);}r=U(r,vec2(pt,21.));r=U(r,vec2(length(fl-vec3(0,0,.03))-.045,9.));
 #endif
- r=U(r,vec2(g_.x*HS,g_.y));
  vec2 it=item(p);if(it.x<r.x)r=it;
  return r;}
 `;
@@ -355,9 +333,9 @@ const CAST={
  fire1:{t:'hum',d:'BOB BELT TORCH',c:{SKIN:'#f2c4a0',MAIN:'#e0663a',ACC:'#5a3424',HAIR:'#7a3a22',SHOE:'#5a3424',METAL:'#c9d3df',PANTS:'#6a4a3a',HAT:'#fff',WOOD:'#8a5a35',EXTRA:'#fff'},lg:.9},
  fire2:{t:'round',d:'BEAK FLAMEHEAD TAILF ARMS',x:'#define BODYS vec3(1.08,.86,1.05)\n#define FLAMES 1.7',c:{SKIN:'#ffd65a',SHOE:'#f08a2a',ACC:'#f08a2a',MAIN:'#ffc23d',HAIR:'#f08a2a',METAL:'#fff',PANTS:'#fff',HAT:'#fff',WOOD:'#8a5a35',EXTRA:'#ff8a3a',BELLY:'#fff1c2'},bc:1,lg:.8},
  fire3:{t:'quad',d:'SPIKES SPOTS TAILLOW NOHEADBELLY NOCHEEK',x:'#define SNT vec3(.26,.13,.36)\n#define HEADS vec3(.82,.76,.9)\n#define BODYS vec3(1.05,.85,1.15)\n#define TAILR .2',c:{SKIN:'#e0583a',BELLY:'#ffcf7a',DARK:'#ffb03a',HAT:'#ffcf5a',ACC:'#fff',MAIN:'#fff',HAIR:'#fff',SHOE:'#fff',METAL:'#fff',PANTS:'#fff',WOOD:'#fff',EXTRA:'#fff'},bc:1,dc:1,lg:0},
- fire4:{t:'hum',d:'SHORT CHEF LADLE APRON BELT',c:{SKIN:'#f2c4a0',MAIN:'#f6f2ea',ACC:'#e45a3a',HAIR:'#3a2a22',SHOE:'#3a2a2a',METAL:'#c9d3df',PANTS:'#3c3c4c',HAT:'#ffffff',WOOD:'#8a5a35',EXTRA:'#fff'},lg:0,x:'#define IREST .45'},
+ fire4:{t:'hum',d:'SHORT CHEF LADLE APRON BELT',c:{SKIN:'#f2c4a0',MAIN:'#f6f2ea',ACC:'#e45a3a',HAIR:'#3a2a22',SHOE:'#3a2a2a',METAL:'#c9d3df',PANTS:'#3c3c4c',HAT:'#ffffff',WOOD:'#8a5a35',EXTRA:'#fff'},lg:0},
  fire5:{t:'hum',d:'SPIKY BELT SWORD',c:{SKIN:'#f2c4a0',MAIN:'#d8402c',ACC:'#3a2a3a',HAIR:'#e0442a',SHOE:'#3a2a2a',METAL:'#dfe6ee',PANTS:'#3a3448',HAT:'#fff',WOOD:'#5a3424',EXTRA:'#fff'},lg:0},
- fire6:{t:'hum',d:'SHORT BEARD BAND HAMMER APRON',c:{SKIN:'#e8b490',MAIN:'#8a5a44',ACC:'#5a3a2c',HAIR:'#6a3422',SHOE:'#3a2a2a',METAL:'#8a96a6',PANTS:'#4c3c34',HAT:'#fff',WOOD:'#8a5a35',EXTRA:'#fff'},lg:0,x:'#define IREST .9'},
+ fire6:{t:'hum',d:'SHORT BEARD BAND HAMMER APRON',c:{SKIN:'#e8b490',MAIN:'#8a5a44',ACC:'#5a3a2c',HAIR:'#6a3422',SHOE:'#3a2a2a',METAL:'#8a96a6',PANTS:'#4c3c34',HAT:'#fff',WOOD:'#8a5a35',EXTRA:'#fff'},lg:0},
  fire7:{t:'hum',d:'LONG WIZARD STAFF ROBE',c:{SKIN:'#f6d0b0',MAIN:'#7d2b3f',ACC:'#f0a03a',HAIR:'#e86a3a',SHOE:'#3a2030',METAL:'#fff',PANTS:'#fff',HAT:'#5a1e34',WOOD:'#6a4030',EXTRA:'#fff'},lg:.9},
  fire8:{t:'quad',d:'HORNS SPIKES WINGS TAILFIRE NOCHEEK',x:'#define SNT vec3(.3,.16,.34)\n#define HEADS vec3(.9,.86,.95)\n#define BODYS vec3(1.1)\n#define TAILR .17',c:{SKIN:'#f39a1f',BELLY:'#ffe2a0',DARK:'#fff',HAT:'#c4521e',ACC:'#fff',MAIN:'#fff',HAIR:'#fff',SHOE:'#fff',METAL:'#fff',PANTS:'#fff',WOOD:'#fff',EXTRA:'#fff'},bc:1,lg:1},
  fire9:{t:'round',d:'BEAK BIGWINGS TAILFAN HALO FLAMEHEAD',x:'#define BODYS vec3(.85,.92,.88)\n#define FLAMES 1.5',c:{SKIN:'#ef4b2f',SHOE:'#ffb03a',ACC:'#fff',MAIN:'#fff',HAIR:'#fff',METAL:'#fff',PANTS:'#fff',HAT:'#fff',WOOD:'#fff',EXTRA:'#ffb03a',BELLY:'#ffd27a'},bc:1,lg:1}
@@ -367,7 +345,7 @@ const kitLin=h=>{h=h.length===4?'#'+[1,2,3].map(i=>h[i]+h[i]).join(''):h;return 
 function kitBuild(id){const s=CAST[id];let src='';
  for(const k of s.d.split(' '))src+=`#define ${k}\n`;if(s.bc)src+='#define BELLYC\n';if(s.dc)src+='#define DARKC\n';
  for(const k of KIT_COL)src+=`#define ${k} vec3(${kitLin(s.c[k]||'#ffffff').join(',')})\n`;
- src+=(s.x||'')+'\n#ifndef SNT\n#define SNT vec3(.22,.145,.2)\n#endif\n#ifndef HEADS\n#define HEADS vec3(1.)\n#endif\n#ifndef BODYS\n#define BODYS vec3(1.)\n#endif\n#ifndef TAILR\n#define TAILR .1\n#endif\n#ifndef EARS\n#define EARS 1.\n#endif\n#ifndef CRESTM\n#define CRESTM 15.\n#endif\n#ifndef IREST\n#define IREST -.25\n#endif\n#ifndef FLAMES\n#define FLAMES 1.\n#endif\n';
+ src+=(s.x||'')+'\n#ifndef SNT\n#define SNT vec3(.22,.145,.2)\n#endif\n#ifndef HEADS\n#define HEADS vec3(1.)\n#endif\n#ifndef BODYS\n#define BODYS vec3(1.)\n#endif\n#ifndef TAILR\n#define TAILR .1\n#endif\n#ifndef EARS\n#define EARS 1.\n#endif\n#ifndef CRESTM\n#define CRESTM 15.\n#endif\n#ifndef FLAMES\n#define FLAMES 1.\n#endif\n';
  return src+KIT_T[s.t].replace('LGV',(s.lg??0).toFixed(2))+KIT_SKIN}
 for(const id in CAST)GL_CH[id]=kitBuild(id);
 // The first six models were written by hand under element names; give them their character ids too.
