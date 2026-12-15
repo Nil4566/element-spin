@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Element Spin march demo</title>
+<meta name="claude:search" content="A playable turn-based battle demo in English and Thai with smooth, toy-like characters. The player picks three of six element heroes, walks through a scrolling scene, meets three waves and fights a giant boss by tapping an enemy and choosing an attack or a skill. Three dusk stages: a forest, a sunken city and a sky city. Similar to mobile monster RPGs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#16222f;--pan:#1f2f3f;--ink:#fff4e2;--go:#f08a45;--gold:#ffd27a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.4 Mitr,"Noto Sans Thai",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;background:#2c4054;min-height:44px;padding:0 14px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}[aria-pressed=true]{background:var(--gold);color:#33230f;font-weight:500}
+#top,#tools{display:flex;gap:6px;padding:8px 12px 0;justify-content:center}#top button{flex:1;max-width:200px;line-height:1.15}#tools{padding-bottom:8px}
+#view{position:relative;flex:1;min-height:0;overflow:hidden}canvas{display:block;width:100%;height:100%;cursor:pointer}
+#say{position:absolute;left:0;right:0;top:13%;text-align:center;font-size:clamp(28px,6vw,50px);font-weight:600;line-height:1.1;-webkit-text-stroke:8px #1a2433;paint-order:stroke;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .15s,transform .2s}#say.on{opacity:1;transform:none}
+.ov{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:14px;background:#121c28d9;text-align:center;padding:12px;overflow:auto}.ov.on{display:grid}.ov h1{margin:0;font-size:clamp(26px,5.5vw,42px);line-height:1.1;font-weight:600}.ov p{margin:0}.r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#ch{display:grid;grid-template-columns:repeat(3,minmax(0,124px));gap:10px}#ch button{padding:0 0 8px;overflow:hidden;line-height:1.2;font-size:15px}#ch img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;margin-bottom:6px}#ch small{display:block;font-size:14px;font-weight:400}
+.go{background:var(--go);color:#2b1418;font-weight:500;min-height:52px;padding:0 26px;font-size:18px}
+#cmd{background:var(--pan);border-radius:22px 22px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));min-height:150px;display:grid;gap:8px;align-content:center;justify-items:center}
+#cmd p{margin:0;font-size:15px;text-align:center;max-width:70ch}#who{color:var(--gold)}#desc{min-height:21px}#btns{display:flex;gap:10px;width:min(620px,100%)}#btns button{flex:1;min-height:58px;font-size:18px;line-height:1.15;background:#3b5670}#btns #sk{background:var(--go);color:#2b1418;font-weight:500}#btns small{display:block;font-size:14px;font-weight:400}
+@media(max-width:480px){#top button{padding:0 4px;font-size:14px}#tools button{flex:1;padding:0 4px}}
+@media(max-height:560px){#cmd{min-height:0;padding-block:6px}#desc{display:none}#btns button{min-height:44px}#ch{grid-template-columns:repeat(6,minmax(0,90px))}}
+</style></head><body>
+<div id="top"></div><div id="tools"><button id="auto"></button><button id="fast"></button><button id="tm"></button><button id="lang"></button></div>
+<div id="view"><canvas id="cv"></canvas><div id="say" aria-live="polite"></div>
+<div id="pick" class="ov"><h1 id="ph"></h1><p id="pp"></p><div id="ch"></div><button id="pg" class="go"></button></div><div id="end" class="ov"><h1 id="eh"></h1><div id="eb" class="r"></div></div><div id="load" class="ov on"><h1>Element Spin</h1><p id="lp">0%</p></div></div>
+<div id="cmd"><p id="who"></p><div id="btns"><button id="at"></button><button id="sk"></button></div><p id="desc"></p></div>
+<script src="data.js"></script><script src="engine.js"></script><script src="text.js"></script><script src="scenes.js"></script><script src="stage.js"></script>
+</body></html>

@@ -1,0 +1,31 @@
+<canvas id=c></canvas><script src="models.js"></script><script>
+let post=GL_POST;const rp=(a,b)=>{if(!post.includes(a))throw Error('missing '+a);post=post.replaceAll(a,b)};
+rp('return U(r,vec2(g*.8,8.));','return r;');rp('f*3.5','f*4.5');rp('/3.5','/4.5');rp('vec3(0,.8,0);float cy','vec3(0,1.1,0);float cy');rp('vec3 bg=sky(u*.62),col=bg;','vec3 bg=vec3(0),col=bg;float A=0.;');
+rp('col=mix(bg,col,edge);}','A=edge;}');
+post=post.replace(/ col\+=E0\*gl[\s\S]*$/,` vec3 G=E0*gl*.5*(1.-A*.6);col=col/(col*.32+.82);col=pow(clamp(col,0.,1.),vec3(.4545*1.42));G=pow(clamp(G,0.,1.),vec3(.75));vec3 o=col*A+G;O=vec4(min(o,1.),clamp(max(A,max(G.r,max(G.g,G.b))),0.,1.));O.rgb=min(O.rgb,vec3(O.a));}`);
+post=post.replace('  else if(m==7.)','  else if(m==7.)').replace('if(m==6.||m==10.)','if(wild>.5&&m!=6.&&m!=10.){c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.74,.50,1.25)*.82,.62);if(m==3.){c=vec3(1.1,.22,.12);}}if(m==6.||m==10.)');
+post=post.replace('float edge=1.;','float edge=1.;');
+let pre=GL_PRE.replace('uniform float arm,','uniform float wild,arm,');
+GL_CH.fx=`const vec3 EYX=vec3(.2);const float LG=0.;vec3 LP(){return vec3(0);}vec3 toHead(vec3 p){return p;}
+vec2 chr(vec3 p){p.y-=1.1;if(arm<.5){vec3 q=p;q.xy*=rt(1.45);return vec2(oct(q,.3,3.3)-.02,11.);}
+if(arm<1.5){p.y+=1.1;p.x-=sin(p.y*2.6)*.16;float d=cap(p,vec3(0,0,0),vec3(0,1.75,0),.24,.015);vec3 q=p-vec3(.16,.75,.1);q.xy*=rt(-.9);d=smin(d,cap(q,vec3(0),vec3(0,.36,0),.09,.01),.06);q=p-vec3(-.12,1.1,.05);q.xy*=rt(1.);d=smin(d,cap(q,vec3(0),vec3(0,.3,0),.07,.01),.05);return vec2(d*.8,12.);}
+if(arm<2.5){p.y+=1.1;float d=box(p-vec3(0,.6+p.x*.1,0),vec3(.34*(1.35-p.y*.62),.95,.3*(1.35-p.y*.62)),.05);vec3 q=p-vec3(.42,.3,.05);q.xy*=rt(.35);d=min(d,box(q,vec3(.2*(1.-q.y*.6),.5,.2*(1.-q.y*.6)),.04));q=p-vec3(-.42,.25,.1);q.xy*=rt(-.4);d=min(d,box(q,vec3(.18*(1.-q.y*.6),.42,.2*(1.-q.y*.6)),.04));return vec2(d*.7+sin(p.x*9.)*sin(p.y*8.)*sin(p.z*9.)*.012,13.);}
+float w=arm<3.5?.05:.11;float s=length(p*(arm<3.5?vec3(1):vec3(.82,1.,1.)))-.62+sin(p.x*8.-T*6.)*sin(p.y*7.+T*4.)*sin(p.z*8.)*w;if(arm>3.5){for(int i=0;i<4;i++){float a=float(i)*1.57;s=smin(s,length(p-vec3(-.55-.16*float(i),sin(T*5.+a)*.22,cos(T*4.+a)*.2))-(.34-.06*float(i)),.25);}}return vec2(s*.8,10.);}
+vec3 skin(float m,vec3 q,vec3 h,vec3 p){return vec3(1);}vec3 cloth(vec3 q){return vec3(1);}`;
+const PAL={fire:['#ff9040','#ffe080','#fff6d8'],ice:['#5cb4d8','#b8ecf8','#ffffff'],wood:['#78b050','#d0e890','#f8ffd8'],earth:['#e09030','#ffd070','#fff4d0'],bolt:['#a080ff','#f0e070','#ffffff'],water:['#3c9ce0','#90dcf4','#f0ffff']};
+const lin=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255)**1.57);
+const g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});g.bindVertexArray(g.createVertexArray());const PR={};
+function prog(id){if(PR[id])return PR[id];const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`],[g.FRAGMENT_SHADER,pre+GL_CH[id]+post]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(id+g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);return PR[id]=p}
+const N=Math.sin,PI2=Math.PI*2,S_=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const base=()=>({bob:0,hp:0,hy:.0,hr:0,jaw:0,blink:0,tail:0,squash:0,fire:0,joy:0,arm:0,wild:0,T:1,yaw:-.82,pit:.1,pos:[0,0,0],leg:[0,0,0,0]});
+const ANIM={idle:[12,(f,h)=>({T:1+.45*N(f*PI2),bob:N(f*PI2)*.014,hp:N(f*PI2+.7)*.035,hr:N(f*PI2+1)*.03,tail:N(f*PI2)*.12,squash:N(f*PI2)*.014,blink:f>.74&&f<.86?1:0})],
+walk:[12,f=>{const w=f*PI2;return{T:1+.25*N(w),leg:[N(w)*.6,-N(w)*.6,-N(w)*.6,N(w)*.6],bob:Math.abs(N(w))*.08,squash:-N(w*2)*.02,hp:N(w*2)*.05,hr:N(w)*.07,tail:N(w)*.2}}],
+attack:[16,(f,h)=>{const k=f*1.8,c=S_(0,.35,k)*(1-S_(.4,.55,k)),l=S_(.4,.58,k)*(1-S_(1.3,1.7,k));return{T:1+k*.5,pos:[0,N(S_(.4,.75,k)*Math.PI)*.2,-c*.2+l*.3],squash:c*.16-l*.04,hp:-c*.32+l*.2,arm:Math.max(c*.75,h==='earth'?S_(.1,.4,k)*(1-S_(.42,.56,k))*1.1+S_(.42,.56,k)*(1-S_(1.3,1.7,k))*.42:l),jaw:S_(.45,.6,k)*(1-S_(1.2,1.45,k)),leg:[c*.3-l*.5,c*.3-l*.5,-c*.2+l*.45,-c*.2+l*.45],tail:N(k*6)*.12}}],
+joy:[10,f=>{const w=f*PI2,j=Math.abs(N(w));return{T:1+.3*N(w),pos:[0,j*.3,0],squash:(1-j)*.1-.03,hr:N(w)*.2,hp:-.12,blink:.92,jaw:.55,arm:.75+.25*N(w*2),leg:[-j*.5,-j*.5,j*.5,j*.5],tail:N(w*2)*.3}}],
+hurt:[1,()=>({pos:[0,.06,-.2],hp:-.35,hr:.16,blink:.9,jaw:.6,squash:.08,arm:.5,leg:[.4,.2,.5,.3],tail:-.2})]};
+function shot(id,o,el){const p=prog(id),u=n=>g.getUniformLocation(p,n);g.useProgram(p);g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);const v={...base(),...o};for(const n in v)Array.isArray(v[n])?v[n].length===3?g.uniform3fv(u(n),v[n]):g.uniform4fv(u(n),v[n]):g.uniform1f(u(n),v[n]);PAL[el].forEach((h,i)=>g.uniform3fv(u('E'+i),lin(h).map(q=>q*[1.05,1.2,1.3][i])));g.uniform2f(u('R'),c.width,c.height/.82);g.drawArrays(g.TRIANGLES,0,3);g.finish()}
+async function sheet(id,wild,size,anims,cols=8){c.width=c.height=Math.round(size*1.6);const L=[];for(const a of anims){const[n,f]=ANIM[a];for(let i=0;i<n;i++)L.push(f(a==='attack'?i/(n-1):i/n,id))}
+ const s=document.createElement('canvas');s.width=size*cols;s.height=size*Math.ceil(L.length/cols);const x=s.getContext('2d');x.imageSmoothingQuality='high';for(let i=0;i<L.length;i++){shot(id,{...L[i],wild},id);x.drawImage(c,i%cols*size,Math.floor(i/cols)*size,size,size);if(i%4===3)await new Promise(r=>setTimeout(r))}return s.toDataURL('image/webp',.8)}
+async function fxs(size){c.width=c.height=size*2;const L=[[0,'ice'],[1,'wood'],[2,'earth'],[3,'water',6],[4,'fire',6]],F=[];for(const[a,e,n=1]of L)for(let i=0;i<n;i++)F.push([a,e,i/n]);const s=document.createElement('canvas');s.width=size*5;s.height=size*3;const x=s.getContext('2d');x.imageSmoothingQuality='high';F.forEach(([a,e,f],i)=>{shot('fx',{arm:a,T:1+.8*N(f*PI2),yaw:0,pit:.12},e);x.drawImage(c,i%5*size,Math.floor(i/5)*size,size,size)});return s.toDataURL('image/webp',.88)}
+</script>
