@@ -67,3 +67,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;text-align:left;
 @media(max-width:700px){.spin{grid-template-columns:minmax(0,1fr);gap:20px}.win{height:230px}.cell{height:214px}.cell .sp{width:180px}.slots{gap:8px}.slot{padding:8px 6px}.gear{gap:3px}.gbtn{width:44px;height:44px}.gear .gbtn{width:31%;max-width:52px}.gbtn .ia{width:32px;height:32px}.node{min-height:92px}.slot .btn{padding:6px 4px;width:100%;font-size:14px}header b{font-size:16px}}
 @media(max-width:430px){.bt header{gap:6px;padding-inline:10px;font-size:14px}.bt header .lang{padding:0 9px}.bt header b{font-size:14px}header>b{display:none}header{justify-content:space-between}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.side.foes,.side.mine{align-items:flex-start}
+.side.foes .u.front,.side.mine .u.back{margin-top:clamp(18px,7vh,64px)}
+.u.far{opacity:.42}.u.far .sp{filter:grayscale(.7)}

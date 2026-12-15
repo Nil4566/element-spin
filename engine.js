@@ -1,5 +1,5 @@
 // Game rules only: no drawing and no page code, so it can be tested alone.
-const fresh=()=>({v:1,lang:0,coins:0,shards:0,free:3,p10:0,p50:0,pulls:0,wish:null,miss:0,own:{},team:[null,null,null],slot:[1,1,1],inv:{},eq:{},buff:{},clear:0,courage:{},dry:0,pend:null,seenHelp:0,auto:0,fast:0});
+const fresh=()=>({v:1,lang:0,coins:0,shards:0,free:3,p10:0,p50:0,pulls:0,wish:null,miss:0,own:{},team:[null,null,null],slot:[1,1,1],inv:{},eq:{},buff:{},rows:{},clear:0,courage:{},dry:0,pend:null,seenHelp:0,auto:0,fast:0});
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 function wpick(w,r){const t=w.reduce((a,b)=>a+b,0);let x=r()*t;for(let i=0;i<w.length;i++){if(!w[i])continue;x-=w[i];if(x<0)return i}return w.findLastIndex(v=>v>0)}
 // Chance of each rarity for the next spin, with both guarantees and rising luck.
@@ -26,11 +26,14 @@ const buffs=S=>BUFF.reduce((m,b)=>add(m,b.m,S.buff[b.id]||0),{});
 const free=(S,it)=>(S.inv[it]||0)-Object.values(S.eq).filter(e=>Object.values(e).includes(it)).length;
 function synergy(ids){const e=ids.filter(Boolean).map(i=>BY[i].el);if(e.length<2)return null;const n=new Set(e).size;return n<e.length?'atk':e.length===3?'hp':null}
 function unit(c,o){const b=ROLE[c.role].s,m=o.m||{},k=RAR[c.r].m*(o.k||1),p=x=>1+(m[x]||0)/100;
- const hp=Math.round(b[0]*k*p('hp')*(o.hpK||1)),u={id:c.id,el:c.el,side:o.side,boss:c.id[0]==='b'&&c.id.length===2,max:hp,hp,atk:b[1]*k*p('atk')*(o.atkK||1),def:b[2]*k*p('def'),spd:b[3]+(m.spd||0),m,sk:SK[c.sk],cd:o.cd||0,shield:Math.round(hp*(m.sh||0)/100),burn:0,burnD:0,stun:0,up:0,upV:0,down:0,downV:0,weak:0,taunt:0,rev:m.rev||0};return u}
+ const hp=Math.round(b[0]*k*p('hp')*(o.hpK||1)),u={id:c.id,el:c.el,side:o.side,boss:c.id[0]==='b'&&c.id.length===2,max:hp,hp,atk:b[1]*k*p('atk')*(o.atkK||1),def:b[2]*k*p('def'),spd:b[3]+(m.spd||0),m,range:c.range||'melee',sk:SK[c.sk],cd:o.cd||0,shield:Math.round(hp*(m.sh||0)/100),burn:0,burnD:0,stun:0,up:0,upV:0,down:0,downV:0,weak:0,taunt:0,rev:m.rev||0};u.row=u.boss?0:o.row??(u.range==='ranged'?1:0);return u}
+// Row 0 is the front row, row 1 the back row. Players can move a hero; bosses always stand in front.
+const rowOf=(S,id)=>S.rows[id]===0||S.rows[id]===1?S.rows[id]:BY[id].range==='ranged'?1:0;
+function setRow(S,id,r){if(!S.own[id]||(r!==0&&r!==1))return false;if(r===(BY[id].range==='ranged'?1:0))delete S.rows[id];else S.rows[id]=r;return true}
 function heroStats(S,id,i=S.team.indexOf(id),boost=0){const m=buffs(S);for(const it of Object.values(S.eq[id]||{}))if(it)add(m,IT[it].m);
  if(i>-1){const sy=synergy(S.team);if(sy)add(m,{[sy]:10})}
  if(boost)add(m,{atk:boost*10,hp:boost*10});
- return unit(BY[id],{side:0,m,k:(1+.1*S.own[id].s)*(1+.05*((i>-1?S.slot[i]:1)-1))})}
+ return unit(BY[id],{side:0,m,row:rowOf(S,id),k:(1+.1*S.own[id].s)*(1+.05*((i>-1?S.slot[i]:1)-1))})}
 const power=u=>Math.round(u.max*.5+u.atk*3+u.def*2+u.spd*2);
 function rng(n){return()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function foes(n){if(n<=15)return STAGE[n-1];const r=rng(n*977);if(n%5===0)return[pick(CH.filter(c=>c.r>2),r).id,BOSS[(n/5)%3].id,pick(CH.filter(c=>c.r>2),r).id];const a=[];while(a.length<3){const c=pick(CH.filter(c=>c.r>1),r).id;if(!a.includes(c))a.push(c)}return a}
@@ -56,8 +59,11 @@ function next(b){const ev=[];if(over(b))return{ev,u:null};
  if(u.stun){u.stun--;ev.push({t:'skip',i:u.i,...snap(u)});return{ev,u:null}}
  return{ev,u}}
 function calc(u,v,pow,o={}){const a=u.atk*(1+(u.up?u.upV:0))*(u.weak?.7:1),d=o.pierce?0:v.def*(1-(v.down?v.downV:0)),e=elMul(u.el,v.el);
- return a*pow*e*(e>1?1+(u.m.adv||0)/100:1)*(o.skill?1+(u.m.sk||0)/100:1)*100/(100+d)}
-function targets(b,u){const f=live(b,1-u.side),t=f.filter(x=>x.taunt);return t.length?t:f}
+ return a*pow*e*(u.range==='melee'?1.1:1)*(e>1?1+(u.m.adv||0)/100:1)*(o.skill?1+(u.m.sk||0)/100:1)*100/(100+d)}
+// Who u may aim at. A taunting foe comes first, in any row. Melee only reaches the back row once the front row is down.
+function targets(b,u){const f=live(b,1-u.side),t=f.filter(x=>x.taunt);if(t.length)return t;if(u.range==='ranged')return f;const fr=f.filter(x=>!x.row);return fr.length?fr:f}
+// Why u cannot aim at v: 'taunt', 'back' or null when it can.
+function blocked(b,u,v){if(!v.hp||v.side===u.side||targets(b,u).includes(v))return null;return live(b,v.side).some(x=>x.taunt)?'taunt':'back'}
 function act(b,u,skill,ti){const ev=[],s=skill?u.sk:{to:'one',pow:1};if(skill){if(u.cd)return ev;u.cd=s.cd}
  ev.push({t:'act',i:u.i,skill:skill?1:0});
  const hit=v=>{if(!v.hp)return;const cr=b.r()<(8+(u.m.crit||0))/100,d=hurt(b,v,calc(u,v,s.pow,{pierce:s.pierce,skill})*(cr?1.5:1)*(.95+b.r()*.1),ev,{crit:cr,e:elMul(u.el,v.el)});
@@ -91,4 +97,4 @@ function loadSave(x){const S=fresh();try{const o=typeof x==='string'?JSON.parse(
  for(const k in S)if(k in o&&(S[k]===null||typeof o[k]===typeof S[k])&&Array.isArray(o[k])===Array.isArray(S[k])||k==='pend'||k==='wish')S[k]=o[k]??S[k];
  for(const k of['coins','shards','free','p10','p50','pulls','clear','dry'])if(!Number.isFinite(S[k])||S[k]<0)S[k]=0;
  for(const i in S.own)if(!BY[i]||!S.own[i])delete S.own[i];S.team=[0,1,2].map(i=>S.own[S.team[i]]?S.team[i]:null);S.slot=[0,1,2].map(i=>S.slot[i]>0?S.slot[i]:1);
- for(const i in S.inv)if(!IT[i])delete S.inv[i];if(!BY[S.wish])S.wish=null;if(!Array.isArray(S.pend)||!S.pend.every(i=>BUFF.some(b=>b.id===i)))S.pend=null}catch{return fresh()}return S}
+ for(const i in S.inv)if(!IT[i])delete S.inv[i];for(const i in S.rows)if(!S.own[i]||(S.rows[i]!==0&&S.rows[i]!==1))delete S.rows[i];if(!BY[S.wish])S.wish=null;if(!Array.isArray(S.pend)||!S.pend.every(i=>BUFF.some(b=>b.id===i)))S.pend=null}catch{return fresh()}return S}

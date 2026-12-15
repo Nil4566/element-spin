@@ -69,11 +69,15 @@ water:[[0,'Bubble Crab','ปูฟองสบู่','T','guard','ani claws sta
  [2,'Pirate','โจรสลัด','A','sweep','hum pirate sword','#a83b46'],[2,'Tide Priest','นักบวชธารา','S','mend','hum hood staff','#eef6fb'],
  [3,'Mermaid','นางเงือก','S','cheer','hum long fishtail flower'],[4,'Ocean Goddess','เทพีมหาสมุทร','S','ocean','hum long crown staff bubbles'],[5,'Moon Whale','วาฬกลืนจันทรา','T','moon','ani flip spout halo moonmark','#31508f']]};
 const CH=ELS.flatMap(el=>ROWS[el].map((r,i)=>({id:el+i,el,r:r[0],n:[r[1],r[2]],role:r[3],sk:r[4],art:r[5],col:r[6]})));
+// Bows, staffs, spells and breath reach the back row. Everyone else fights up close.
+const RANGED='fire7 fire8 fire9 ice5 ice8 ice9 wood0 wood5 wood6 wood7 wood8 bolt1 bolt2 bolt8 bolt9 water6 water7 water8'.split(' ');
+CH.forEach(c=>c.range=RANGED.includes(c.id)?'ranged':'melee');
+const RANGE={melee:['Melee','ตีใกล้'],ranged:['Ranged','ตีไกล']},ROWN=[['Front row','แถวหน้า'],['Back row','แถวหลัง']];
 const BY=Object.fromEntries(CH.map(c=>[c.id,c]));
 const BOSS=[
- {id:'b0',el:'wood',n:['Thorn Guardian','ผู้พิทักษ์หนาม'],role:'T',sk:'drain',art:'blk antler leaves flower',col:'#55803f',r:3},
- {id:'b1',el:'water',n:['Abyss Jelly','แมงกะพรุนก้นเหว'],role:'S',sk:'ocean',art:'jelly crown crystal bubbles',col:'#6a5ac9',r:4},
- {id:'b2',el:'bolt',n:['Sky Tyrant','ทรราชเวหา'],role:'A',sk:'thunder',art:'ani bat horns crown bolt stripes',col:'#4b3f86',r:5}];
+ {id:'b0',el:'wood',n:['Thorn Guardian','ผู้พิทักษ์หนาม'],role:'T',sk:'drain',art:'blk antler leaves flower',col:'#55803f',r:3,range:'melee'},
+ {id:'b1',el:'water',n:['Abyss Jelly','แมงกะพรุนก้นเหว'],role:'S',sk:'ocean',art:'jelly crown crystal bubbles',col:'#6a5ac9',r:4,range:'ranged'},
+ {id:'b2',el:'bolt',n:['Sky Tyrant','ทรราชเวหา'],role:'A',sk:'thunder',art:'ani bat horns crown bolt stripes',col:'#4b3f86',r:5,range:'melee'}];
 BOSS.forEach(b=>BY[b.id]=b);
 const ZONE=[{n:['Whisper Forest','ป่ากระซิบ']},{n:['Sunken City','เมืองใต้น้ำ']},{n:['Sky City','เมืองลอยฟ้า']},{n:['Endless Tower','หอคอยไร้สิ้นสุด']}];
 const STAGE=[['wood0'],['wood1','earth0'],['earth1','wood3'],['wood4','earth4','wood5'],['wood2','b0'],
