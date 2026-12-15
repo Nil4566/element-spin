@@ -37,11 +37,20 @@ function heroStats(S,id,i=S.team.indexOf(id),boost=0){const m=buffs(S);for(const
 const power=u=>Math.round(u.max*.5+u.atk*3+u.def*2+u.spd*2);
 function rng(n){return()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function foes(n){if(n<=15)return STAGE[n-1];const r=rng(n*977);if(n%5===0)return[pick(CH.filter(c=>c.r>2),r).id,BOSS[(n/5)%3].id,pick(CH.filter(c=>c.r>2),r).id];const a=[];while(a.length<3){const c=pick(CH.filter(c=>c.r>1),r).id;if(!a.includes(c))a.push(c)}return a}
-const foeK=n=>n>15?1.75*1.035**(n-15):n===15?1.7:.88+.078*n;
-function newBattle(S,n){const k=foeK(n);
- const A=S.team.filter(Boolean).map(id=>heroStats(S,id,S.team.indexOf(id),Math.min(10,S.courage[n]||0)));
- const B=foes(n).map((id,i)=>unit(BY[id],{side:1,k,cd:2+i%2,hpK:BY[id].id.length===2?(n<15?2.6:n===15?2.2:1.8):1,atkK:.8}));
- const U=[...A,...B];U.forEach((u,i)=>u.i=i);return{n,U,q:[],round:0,r:Math.random}}
+const foeK=n=>n>15?1.66*1.035**(n-15):n===15?1.7:.9+.072*n;
+// Each stage has three waves. The last one is the hardest and holds the boss on stages 5, 10 and 15.
+const ZEL=[['wood','earth'],['water','ice'],['bolt','fire']],WK=[.72,.85,1];
+function waves(n){const r=rng(n*131+7),last=foes(n),z=n>15?-1:Math.floor((n-1)/5),cap=n>15?5:Math.max(...last.map(i=>BY[i].r).filter(x=>x<3).concat(0)),
+ pool=CH.filter(c=>(z<0||ZEL[z].includes(c.el))&&c.r<=cap),one=()=>pick(pool,r).id,sz=n===1?[1,2]:n<4?[2,2]:[2,3];
+ const W=sz.map(k=>Array.from({length:k},one)),L=[...last];while(L.length<sz[1]&&!L.some(isBoss))L.push(one());return[...W,L]}
+const isBoss=id=>id[0]==='b'&&id.length===2;
+// A run is one try at a stage: the same heroes walk through all three waves.
+function newRun(S,n){const A=S.team.filter(Boolean).map(id=>heroStats(S,id,S.team.indexOf(id),Math.min(10,S.courage[n]||0)));return{n,A,W:waves(n),w:-1,b:null}}
+function nextWave(R){R.w++;const n=R.n;if(R.w)for(const u of R.A){u.burn=u.stun=u.down=u.weak=0;if(u.hp)u.hp=Math.min(u.max,Math.round(u.hp+u.max*.2))}
+ const k=foeK(n)*WK[R.w],B=R.W[R.w].map((id,i)=>unit(BY[id],{side:1,k,cd:2+i%2,hpK:isBoss(id)?(n<15?2.6:n===15?2.2:1.8):1,atkK:.8}));
+ const U=[...R.A,...B];U.forEach((u,i)=>u.i=i);return R.b={n,w:R.w,U,q:[],round:0,r:Math.random}}
+// 'win' after the last wave, 'next' between waves, 'lose' or null while fighting.
+const runOver=R=>{const o=over(R.b);return o==='win'&&R.w<2?'next':o};
 const live=(b,s)=>b.U.filter(u=>u.side===s&&u.hp>0);
 const over=b=>!live(b,1).length?'win':!live(b,0).length||b.round>40?'lose':null;
 function hurt(b,u,d,ev,x={}){d=Math.max(1,Math.round(d));const s=Math.min(u.shield,d);u.shield-=s;u.hp=Math.max(0,u.hp-(d-s));ev.push({t:'hit',i:u.i,d,...x,...snap(u)});

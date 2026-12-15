@@ -75,9 +75,9 @@ CH.forEach(c=>c.range=RANGED.includes(c.id)?'ranged':'melee');
 const RANGE={melee:['Melee','ตีใกล้'],ranged:['Ranged','ตีไกล']},ROWN=[['Front row','แถวหน้า'],['Back row','แถวหลัง']];
 const BY=Object.fromEntries(CH.map(c=>[c.id,c]));
 const BOSS=[
- {id:'b0',el:'wood',n:['Thorn Guardian','ผู้พิทักษ์หนาม'],role:'T',sk:'drain',art:'blk antler leaves flower',col:'#55803f',r:3,range:'melee'},
- {id:'b1',el:'water',n:['Abyss Jelly','แมงกะพรุนก้นเหว'],role:'S',sk:'ocean',art:'jelly crown crystal bubbles',col:'#6a5ac9',r:4,range:'ranged'},
- {id:'b2',el:'bolt',n:['Sky Tyrant','ทรราชเวหา'],role:'A',sk:'thunder',art:'ani bat horns crown bolt stripes',col:'#4b3f86',r:5,range:'melee'}];
+ {id:'b0',el:'wood',n:['Elder Mushroom','เห็ดผู้เฒ่า'],role:'T',sk:'sun',art:'ani shroom crown',col:'#c9a2d8',r:3,range:'ranged'},
+ {id:'b1',el:'ice',n:['Frost Emperor','จักรพรรดิเหมันต์'],role:'S',sk:'queen',art:'ani flip beak scarf crown',col:'#3d5f95',r:4,range:'melee'},
+ {id:'b2',el:'bolt',n:['Storm Tiger','พยัคฆ์พายุ'],role:'A',sk:'thunder',art:'ani cat stripes tail bolt crown',col:'#ffc94a',r:5,range:'melee'}];
 BOSS.forEach(b=>BY[b.id]=b);
 const ZONE=[{n:['Whisper Forest','ป่ากระซิบ']},{n:['Sunken City','เมืองใต้น้ำ']},{n:['Sky City','เมืองลอยฟ้า']},{n:['Endless Tower','หอคอยไร้สิ้นสุด']}];
 const STAGE=[['wood0'],['wood1','earth0'],['earth1','wood3'],['wood4','earth4','wood5'],['wood2','b0'],

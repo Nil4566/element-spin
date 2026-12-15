@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');const d=__dirname+'/';
-vm.runInThisContext(fs.readFileSync(d+'data.js','utf8')+fs.readFileSync(d+'engine.js','utf8')+';globalThis.G={CH,RAR,ELS,ROLE,SK,odds,pull,fresh,settle,takeBuff,newBattle,next,act,ai,over,train,lvCost,heroStats,power,IT,ITEMS,free,trade,beats,loadSave,BUFF,foeK,unit,BY,targets,blocked,rowOf,setRow,calc,live}');
+vm.runInThisContext(fs.readFileSync(d+'data.js','utf8')+fs.readFileSync(d+'engine.js','utf8')+';globalThis.G={CH,RAR,ELS,ROLE,SK,odds,pull,fresh,settle,takeBuff,newRun,nextWave,runOver,waves,next,act,ai,over,train,lvCost,heroStats,power,IT,ITEMS,free,trade,beats,loadSave,BUFF,foeK,unit,BY,targets,blocked,rowOf,setRow,calc,live}');
 const A=require('assert');const g=G;
 A(g.CH.length===60&&new Set(g.CH.map(c=>c.id)).size===60);
 for(const e of g.ELS){const c=g.CH.filter(x=>x.el===e);A(c.length===10);A(new Set(c.map(x=>x.role)).size===3,e);A(g.ELS.filter(x=>g.beats(e,x)).length===2)}
@@ -35,7 +35,7 @@ for(const e of g.ELS)A(g.CH.some(c=>c.el===e&&c.range==='melee'),e);
  const sw=mk('fire7',0);sw.range='melee';b=bt([sw,mk('earth1',1),mk('wood5',1)]);const ev2=g.act(b,sw,true);A.strictEqual(new Set(ev2.filter(e=>e.t==='hit').map(e=>e.i)).size,2,'sweep hits both rows');
  const th=mk('bolt9',0);th.range='melee';b=bt([th,mk('earth1',1,{hpK:50}),mk('wood5',1,{hpK:50})]);let back=0;for(let i=0;i<20;i++){th.cd=0;back+=g.act(b,th,true).filter(e=>e.t==='hit'&&e.i===2).length}A(back>0,'random hits reach the back row');
  // Bosses always stand in front, even ranged ones.
- A(g.BY.b1.range==='ranged'&&mk('b1',1).row===0);
+ A(g.BY.b0.range==='ranged'&&mk('b0',1).row===0);
  // Player row choices are saved and checked on load.
  const S=g.fresh();S.free=3;g.pull(S);const id=S.team[0],d=g.rowOf(S,id);A(g.setRow(S,id,1-d)&&g.rowOf(S,id)===1-d);
  A(!g.setRow(S,'fire9x',1)&&!g.setRow(S,id,2));
@@ -43,9 +43,12 @@ for(const e of g.ELS)A(g.CH.some(c=>c.el===e&&c.range==='melee'),e);
  g.setRow(S,id,d);A(!(id in S.rows),'default row is not stored');
  const bad=JSON.parse(JSON.stringify(S));bad.rows={[id]:5,nobody:1};const L3=g.loadSave(bad);A.deepStrictEqual(L3.rows,{});
  const old=JSON.parse(JSON.stringify(S));delete old.rows;A.deepStrictEqual(g.loadSave(old).rows,{},'old saves still load');
- const S2=g.fresh();for(let i=0;i<3;i++)g.pull(S2);const id2=S2.team[1];g.setRow(S2,id2,1-g.rowOf(S2,id2));A(g.newBattle(S2,1).U.find(u=>u.id===id2).row===g.rowOf(S2,id2),'battle uses saved row')}
+ const S2=g.fresh();for(let i=0;i<3;i++)g.pull(S2);const id2=S2.team[1];g.setRow(S2,id2,1-g.rowOf(S2,id2));A(g.nextWave(g.newRun(S2,1)).U.find(u=>u.id===id2).row===g.rowOf(S2,id2),'battle uses saved row')}
 console.log('row rules ok');
-function fight(S,n){const b=g.newBattle(S,n);while(!g.over(b)){const{u}=g.next(b);if(u&&!g.over(b)){const a=g.ai(b,u);g.act(b,u,a.skill,a.ti)}b.U.forEach(u=>A(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.max))}return{w:g.over(b)==='win',r:b.round}}
+// Three waves per stage. HP carries over and heals 20% between waves.
+for(let n=1;n<=30;n++){const W=g.waves(n);A(W.length===3&&W.every(w=>w.length>0&&w.length<=3&&w.every(i=>g.BY[i])),n);A.deepStrictEqual(W,g.waves(n),'waves are fixed');if(n%5===0)A(W[2].some(i=>/^b\d$/.test(i))&&!W[0].concat(W[1]).some(i=>/^b\d$/.test(i)),'boss in last wave '+n)}
+{const S=g.fresh();for(let i=0;i<3;i++)g.pull(S);const R=g.newRun(S,4);const b=g.nextWave(R);const h=R.A[0];h.hp=Math.round(h.max*.5);b.U.filter(u=>u.side).forEach(u=>u.hp=0);A(g.runOver(R)==='next');const b2=g.nextWave(R);A(b2.U[0]===h&&h.hp===Math.round(h.max*.5)+Math.round(h.max*.2),'heal 20% between waves');R.A[1].hp=0;g.nextWave(R);A(R.A[1].hp===0,'fallen heroes stay down');R.b.U.filter(u=>u.side).forEach(u=>u.hp=0);A(g.runOver(R)==='win')}
+function fight(S,n){const R=g.newRun(S,n);let rounds=0;for(;;){const b=g.nextWave(R);while(!g.over(b)){const{u}=g.next(b);if(u&&!g.over(b)){const a=g.ai(b,u);g.act(b,u,a.skill,a.ti)}b.U.forEach(u=>A(Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.max))}rounds+=b.round;const o=g.runOver(R);if(o!=='next')return{w:o==='win',r:rounds}}}
 function run(target){const S=g.fresh();let at={},tot=0;for(let i=0;i<3;i++)g.pull(S);
  while(S.clear<target&&tot<600){while(S.coins>=100&&S.pulls<3+S.clear*1.5)g.pull(S);
   for(;;){const i=S.slot.indexOf(Math.min(...S.slot));if(!g.train(S,i))break}
