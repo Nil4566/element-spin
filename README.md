@@ -28,8 +28,9 @@ For quick checking, open More and use the demo tools.
 | `art.js` | Drawings for cards, and for battle characters that have no smooth model yet |
 | `scenes.js` | Battle backdrops: three zones with a look per stage, and the tower at night |
 | `battle.js` | Battle screen: three waves per stage, drawn on a canvas |
-| `heroes/`, `bosses/` | Smooth model picture sheets. `fire0w.webp` is the enemy colour of `fire0` |
-| `faces/` | Small model pictures |
+| `heroes/`, `bosses/` | Smooth model picture sheets. Enemies use the same sheet with a purple tone added when it loads |
+| `faces/` | Front portraits of the smooth models, used on cards, the spin page and the collection |
+| `model-tools/` | How the models are made: `kit.js` holds the shared body templates, `bake.py` turns them into the picture files |
 | `text.js` | English and Thai text |
 | `ui.js` | Screens and battle playback |
 | `test.js` | Rule tests. Run `node test.js` |
