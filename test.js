@@ -11,7 +11,8 @@ console.log('raw %',cnt.map(x=>(x/N*100).toFixed(2)).join(' '));
 for(let i=0;i<500;i++){const S=g.fresh();for(let j=0;j<3;j++)g.pull(S);A(Object.keys(S.own).length===3&&S.team.every(Boolean))}
 // Front and back rows.
 g.CH.forEach(c=>A(c.range==='melee'||c.range==='ranged',c.id));
-for(const c of g.CH)if(/\b(bow|staff)\b/.test(c.art))A(c.range==='ranged',c.id+' carries a bow or staff');
+{const k={GL_CH:{}};vm.createContext(k);vm.runInContext(fs.readFileSync(d+'model-tools/kit.js','utf8')+';this.CAST=CAST',k);
+ for(const id in k.CAST)if(/\b(BOW|STAFF)\b/.test(k.CAST[id].d))A(g.BY[id].range==='ranged',id+' carries a bow or staff')}
 for(const e of g.ELS)A(g.CH.some(c=>c.el===e&&c.range==='melee'),e);
 {const mk=(id,side,o={})=>g.unit(g.BY[id],{side,...o}),bt=U=>{U.forEach((u,i)=>u.i=i);return{U,q:[],round:0,r:Math.random}};
  const mel=mk('fire5',0),rgd=mk('ice5',0),f1=mk('earth1',1),f2=mk('wood5',1),f3=mk('ice8',1);

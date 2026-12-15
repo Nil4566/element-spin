@@ -1,5 +1,5 @@
 // Battle screen: the team walks through the three waves of a stage, drawn on a canvas.
-// Rules come from engine.js. Characters with a smooth model use its picture sheet; the rest use their art.js drawing.
+// Rules come from engine.js. Every character uses its smooth model picture sheet.
 (()=>{
 const $=q=>document.getElementById(q),mix=(a,b,t)=>a+(b-a)*t,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FXC={fire:['#c8401c','#ff8c3c','#ffd870','#fff6d0'],ice:['#4c9cc8','#8cd8f0','#d0f4ff','#ffffff'],wood:['#4c8c3c','#8cc85c','#d0f08c','#f8ffd0'],earth:['#7c5838','#c89858','#f0d090','#fff0c8'],bolt:['#7c5cf0','#b898ff','#f4e47c','#ffffff'],water:['#2c7cd0','#5cb8f0','#b0ecff','#ffffff']},GOOD=['#4c9c4c','#8cd86c','#d0f8a0','#ffffff'];
@@ -14,19 +14,15 @@ const fxAdd=(d,up,draw)=>new Promise(r=>fx.push({t:0,d,up,draw,end:r}));
 const play=(a,anim,ms)=>{a.anim=anim;a.t=0;a.d=ms;a.loop=0},idle=a=>{a.anim='idle';a.t=Math.random()*1800;a.d=1900;a.loop=1},walk=a=>{a.anim='walk';a.t=Math.random()*300;a.d=620;a.loop=1};
 
 /* Pictures: only what this stage needs is loaded. */
-const key=(id,side)=>isBoss(id)?id:(MODEL.has(id)?'':'f')+id+(side?'w':'');
+const key=(id,side)=>isBoss(id)?id:id+(side?'w':'');
 function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
-// An art.js drawing laid out like one frame of a model sheet: feet at 75% height. Enemies get a purple tone.
-async function flat(id,foe){const svg=sprite(id).replace(/<ellipse cx="50" cy="93"[^>]*\/>/,'').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="224" height="224" ');
- const i=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),c=document.createElement('canvas');c.width=c.height=224;const g=c.getContext('2d');g.drawImage(i,32,20,160,160);
- if(foe){g.globalCompositeOperation='source-atop';g.globalAlpha=.4;g.fillStyle='#4a2378';g.fillRect(0,0,224,224)}return c}
 // Enemies use the hero sheet with a purple tone added here, so no second file is needed.
 function tint(i){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.filter='saturate(.55) brightness(.92)';g.drawImage(i,0,0);g.filter='none';
  g.globalCompositeOperation='multiply';g.fillStyle='#b48ce0';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.globalAlpha=.16;g.fillStyle='#5a2a8c';g.fillRect(0,0,c.width,c.height);
  g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(i,0,0);return c}
 async function loadAll(R){const need=new Map([['fx',()=>loadImg('fx.webp')]]);
- for(const u of R.A)need.set(key(u.id,0),()=>MODEL.has(u.id)?loadImg('heroes/'+u.id+'.webp'):flat(u.id,0));
- for(const id of R.W.flat())need.set(key(id,1),()=>isBoss(id)?loadImg('bosses/'+id+'.webp'):MODEL.has(id)?(IMG[id]?Promise.resolve(IMG[id]):loadImg('heroes/'+id+'.webp')).then(tint):flat(id,1));
+ for(const u of R.A)need.set(key(u.id,0),()=>loadImg('heroes/'+u.id+'.webp'));
+ for(const id of R.W.flat())need.set(key(id,1),()=>isBoss(id)?loadImg('bosses/'+id+'.webp'):(IMG[id]?Promise.resolve(IMG[id]):loadImg('heroes/'+id+'.webp')).then(tint));
  const todo=[...need].filter(([k])=>!IMG[k]);let n=0;const show=()=>$('blp').textContent=t('loadP',Math.round(n/Math.max(1,todo.length)*100));show();
  await Promise.all(todo.map(async([k,f])=>{IMG[k]=await f();n++;show()}))}
 
@@ -37,7 +33,7 @@ function build(){const r=$('bview').getBoundingClientRect();if(!r.width||!r.heig
 const ROWX=[[40],[32,50],[24,56,38]],ROWY=[[22],[8,38],[0,18,44]];
 function arrange(G){const boss=G.find(a=>a.boss);for(const r of[0,1]){const g=G.filter(a=>a.u.row===r&&a!==boss),n=g.length;g.forEach((a,j)=>a.spot=boss?(r?[[104,6],[96,44]][j%2]:[28,48-j*40]):[ROWX[n-1][j]+r*52,ROWY[n-1][j]])}if(boss)boss.spot=[64,26];G.forEach(place)}
 function place(a){const s=a.spot||[40,22],m=VW<250?.82:Math.min(1.45,VW/300);a.hx=VW/2+(a.u.side?1:-1)*s[0]*m;a.hy=GY+s[1]*Math.min(1.35,(VH-GY)/66);if(!a.busy){a.x=a.hx;a.y=a.hy}}
-function actor(u){const boss=!!u.boss,a={u,id:u.id,boss,flat:!boss&&!MODEL.has(u.id),x:0,y:0,face:u.side?-1:1,flash:0,al:1,hp:u.hp,lift:0,sz:boss?164:86};a.img=IMG[key(u.id,u.side)];idle(a);return a}
+function actor(u){const boss=!!u.boss,a={u,id:u.id,boss,x:0,y:0,face:u.side?-1:1,flash:0,al:1,hp:u.hp,lift:0,sz:boss?164:86};a.img=IMG[key(u.id,u.side)];idle(a);return a}
 const A=i=>acts.find(a=>a.u.i===i&&(!a.u.side||b.U.includes(a.u))),H=a=>a.sz*(a.id==='earth5'?.58:.63),mid=a=>[a.x,a.y-H(a)*.5];
 const far=a=>!!(waiting&&cur&&b&&a.u.side!==cur.side&&blocked(b,cur,a.u));
 
@@ -106,10 +102,7 @@ function draw(dt){const g=cx;g.setTransform(K,0,0,K,0,0);g.globalAlpha=1;g.fillS
  for(const a of V){const w=a.sz*.2;g.save();g.translate(a.x,a.y+1);g.scale(w*1.5,w*.42);g.globalAlpha=a.al*.5;g.fillStyle=rg(g,0,0,1,'#0a1020','#0a1020aa','#0a102000');g.beginPath();g.arc(0,0,1,0,P2);g.fill();g.restore();
   if(waiting&&(cur===a.u||aim===a.u.i)){const t_=aim===a.u.i;g.save();g.translate(a.x,a.y+1);g.scale(1,.32);g.strokeStyle=t_?'#ff7050':'#ffe08c';g.lineWidth=2.6;g.setLineDash([9,5]);g.lineDashOffset=clock/40;g.beginPath();g.arc(0,0,w*1.45+Math.sin(clock/220),0,P2);g.stroke();g.restore()}}
  for(const a of V){const q=a.loop?a.t/a.d%1:Math.min(.999,a.t/a.d),z=a.sz;g.save();g.globalAlpha=a.al*(far(a)?.38:1);g.translate(a.x+a.lift,a.y);g.scale(a.face,1);let d;
-  if(a.flat){// A drawing has no frames, so it moves as a whole.
-   let dx=0,dy=0,r=0,sx=1,sy=1;const s=Math.sin(q*P2);if(a.anim==='idle'){sy=1+s*.025;sx=1-s*.015}else if(a.anim==='walk'){dy=-Math.abs(s)*4;r=s*.06}else if(a.anim==='attack'){const k=Math.sin(Math.min(1,q*1.6)*Math.PI);dx=k*10;r=k*.18;sx=1+k*.06}else if(a.anim==='joy'){dy=-Math.abs(Math.sin(q*P2*2))*9}else if(a.anim==='hurt'){r=-.2;dx=-4}
-   g.translate(dx,dy);g.rotate(r);g.scale(sx,sy);d=()=>g.drawImage(a.img,-z/2,-z*.753,z,z)}
-  else{const[f0,n]=(a.boss?BA:AN)[a.anim],i=f0+Math.floor(q*n),C=a.boss?6:8,s=a.boss?360:224;d=()=>g.drawImage(a.img,i%C*s,Math.floor(i/C)*s,s,s,-z/2,-z*.753,z,z)}
+  {const[f0,n]=(a.boss?BA:AN)[a.anim],i=f0+Math.floor(q*n),C=a.boss?6:8,s=a.boss?360:224;d=()=>g.drawImage(a.img,i%C*s,Math.floor(i/C)*s,s,s,-z/2,-z*.753,z,z)}
   d();if(a.flash>0){g.globalCompositeOperation='lighter';g.globalAlpha=a.al*Math.min(1,a.flash);d()}g.restore()}
  for(const f of fx)f.draw?.(g,Math.min(1,f.t/f.d));g.save();g.globalCompositeOperation='lighter';for(const p of parts){const k=p.l/p.m,z=p.s*(1-k*.6);g.globalAlpha=1-k*k;g.drawImage(dot(p.c),p.x-z/2,p.y-z/2,z,z)}g.restore();
  if(b)for(const a of V){if(a.al<.9)continue;const w=a.boss?58:30,h=a.boss?5:4,X=a.x-w/2,Y=Math.max(8,a.y-H(a)-(a.boss?10:9)),Rr=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,Math.max(0,w),h,h/2);g.fill()};Rr(X-1,Y-1,w+2,h+2,'#101a28');const q=Math.max(0,a.hp/a.u.max*w);if(q>1)Rr(X,Y,q,h,lg(g,0,Y,0,Y+h,...(a.u.side?['#ff9878','#d8403c']:['#b4f07c','#4cac48'])));if(a.sh)Rr(X,Y,Math.min(w,a.sh/a.u.max*w),h*.4,'#d8f6ff');g.drawImage(dot(FXC[a.u.el][1]),X-8,Y-3,9,9);
