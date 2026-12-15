@@ -70,8 +70,8 @@ water:[[0,'Bubble Crab','ปูฟองสบู่','T','guard','ani claws sta
  [3,'Mermaid','นางเงือก','S','cheer','hum long fishtail flower'],[4,'Ocean Goddess','เทพีมหาสมุทร','S','ocean','hum long crown staff bubbles'],[5,'Moon Whale','วาฬกลืนจันทรา','T','moon','ani flip spout halo moonmark','#31508f']]};
 const CH=ELS.flatMap(el=>ROWS[el].map((r,i)=>({id:el+i,el,r:r[0],n:[r[1],r[2]],role:r[3],sk:r[4],art:r[5],col:r[6]})));
 // Bows, staffs, spells and breath reach the back row. Everyone else fights up close.
-// Characters that have a smooth model: battle sheet in heroes/<id>.webp and a portrait in faces/<id>.webp.
-const MODEL=new Set('fire0 fire1 fire2 fire3 fire4 fire5 fire6 fire7 fire8 fire9 ice0 wood0 earth5 bolt7 water6'.split(' '));
+// Every character has a smooth model: battle sheet in heroes/<id>.webp and a portrait in faces/<id>.webp.
+const MODEL=new Set(CH.map(c=>c.id));
 const RANGED='fire7 fire8 fire9 ice5 ice8 ice9 wood0 wood5 wood6 wood7 wood8 bolt1 bolt2 bolt8 bolt9 water6 water7 water8'.split(' ');
 CH.forEach(c=>c.range=RANGED.includes(c.id)?'ranged':'melee');
 const RANGE={melee:['Melee','ตีใกล้'],ranged:['Ranged','ตีไกล']},ROWN=[['Front row','แถวหน้า'],['Back row','แถวหลัง']];
